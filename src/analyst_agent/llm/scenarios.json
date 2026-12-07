@@ -1,0 +1,7 @@
+{
+  "客戶情緒風險率": {"keywords":["mart_c360_table"],"description":"依 dbt 指標計算 C360 快照的客戶數與情緒風險率","sql":"SELECT ${total_customers} AS customers, ${sentiment_risk_rate} AS risk_rate FROM mart_c360_table"},
+  "各客群有多少人": {"keywords":["mart_c360_table"],"description":"依 segment 分組並按人數降序排列","sql":"SELECT segment, COUNT(*) AS customers FROM mart_c360_table GROUP BY segment ORDER BY customers DESC, segment"},
+  "各月同期群首期後的留存與 ARPU": {"keywords":["mart_cohort_retention","mart_cohort_revenue"],"description":"依 cohort_month 連接兩表，逐月比較 period_1 留存率與 ARPU","chart":"line","sql":"SELECT r.cohort_month, r.period_1 AS retention, a.period_1 AS arpu FROM mart_cohort_retention r JOIN mart_cohort_revenue a ON r.cohort_month = a.cohort_month ORDER BY r.cohort_month"},
+  "商品痛點排行": {"keywords":["mart_product_health_report"],"description":"排除空值與 N/A，依痛點原始標籤統計商品筆數","sql":"SELECT top_pain_points, COUNT(*) AS products FROM mart_product_health_report WHERE top_pain_points IS NOT NULL AND top_pain_points <> 'N/A' GROUP BY top_pain_points ORDER BY products DESC, top_pain_points"},
+  "每日訂單營收": {"keywords":["mart_cohort_revenue"],"description":"檢查每日交易粒度","limitation":"目前 Gold 資料提供快照與月同期群彙總，缺少每日訂單明細。可改查「各月同期群首期後的留存與 ARPU」。"}
+}

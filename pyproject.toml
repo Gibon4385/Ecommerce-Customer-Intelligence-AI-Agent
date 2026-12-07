@@ -45,3 +45,9 @@ python_version = "3.12"
 strict = true
 mypy_path = "src"
 exclude = ["^archive/"]
+
+[project.scripts]
+analyst = "analyst_agent.cli.main:main"
+
+[tool.setuptools.package-data]
+"analyst_agent.llm" = ["scenarios.json"]
