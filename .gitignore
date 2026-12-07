@@ -21,5 +21,10 @@ reports/verification/pytest-junit.xml
 reports/verification/release_gate.json
 src/graphify-out/
 graphify-out/
-docs/
+/docs/*
+!/docs/step[1-4]_*.md
+!/docs/architecture/
 README_ALTERNATIVE.md
+archive/
+plan/
+logs/
