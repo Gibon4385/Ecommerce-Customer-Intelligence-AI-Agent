@@ -1,57 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "ecommerce-customer-intelligence-agent"
+name = "analyst-agent"
 version = "0.1.0"
-description = "Data and repository foundation for an ecommerce decision agent"
+description = "Reusable Domain-Agnostic AI Data Analyst Agent built on dbt metadata and DuckDB."
 requires-python = ">=3.12"
 dependencies = [
-  "duckdb>=1.4,<2",
-  "mcp>=1.20,<2",
-  "pyyaml>=6.0,<7",
+    "duckdb>=1.0.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0.0",
 ]
 
-[project.scripts]
-ecommerce-agent = "ecommerce_agent.cli:main"
-ecommerce-agent-mcp = "ecommerce_agent.mcp_server:main"
-ecommerce-agent-dashboard = "ecommerce_agent.dashboard:main"
-ecommerce-agent-demo = "ecommerce_agent.demo_portal:main"
-ecommerce-agent-portal = "ecommerce_agent.portal:main"
-ecommerce-agent-diagnostics = "ecommerce_agent.monitoring:main"
-
-[build-system]
-requires = ["setuptools>=80"]
-build-backend = "setuptools.build_meta"
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.10.0",
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.5.0",
+    "types-PyYAML>=6.0.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[dependency-groups]
-dev = [
-  "mypy>=1.18,<2",
-  "pytest>=8.4,<10",
-  "pytest-asyncio>=1.2,<2",
-  "pytest-cov>=7,<8",
-  "ruff>=0.14,<1",
-  "types-pyyaml>=6.0,<7",
-]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
-pythonpath = ["src", "."]
+pythonpath = ["src"]
+addopts = "-ra"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
-line-length = 100
 target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["archive"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "B", "UP", "SIM"]
 
-[tool.coverage.run]
-source = ["src"]
-branch = true
-
-[tool.coverage.report]
-fail_under = 85
-show_missing = true
-
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+exclude = ["^archive/"]
