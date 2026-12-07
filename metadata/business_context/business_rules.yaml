@@ -1,0 +1,60 @@
+schema_version: "1.0"
+domain: ecommerce
+rules:
+  - id: risk_definition
+    title: 分開行為流失與負評風險
+    category: metric_disambiguation
+    severity: mandatory
+    enforcement_stage: [planning, interpretation]
+    applies_to_models: [mart_churn_risk_list, mart_c360_table]
+    constraint_description: 行為流失使用流失名單，負評風險使用 C360 risk_flag。泛稱風險且未指定口徑時，先詢問要看哪一種。
+  - id: action_priority
+    title: 優先行動的排序目標
+    category: metric_disambiguation
+    severity: mandatory
+    enforcement_stage: [planning, sql_generation]
+    applies_to_models: [mart_business_recommendations, mart_top_priority_actions]
+    constraint_description: 按行動類型分開呈現並保留零分記錄。要求優先排序而未指定決策目標時，先詢問排序依據。
+  - id: registered_scope
+    title: 依 dbt 登記範圍查詢
+    category: access_governance
+    severity: mandatory
+    enforcement_stage: [planning, sql_validation]
+    applies_to_models: ["*"]
+    constraint_description: 僅查詢已登記且開放的模型與欄位。模型解釋表與 C360 額外四欄維持未開放。
+  - id: lookalike_seed_only
+    title: Lookalike 使用 seed 分析表
+    category: access_governance
+    severity: mandatory
+    enforcement_stage: [planning, sql_validation]
+    applies_to_models: [mart_lookalike_seed, mart_lookalike_hashed_email]
+    excluded_models: [mart_lookalike_hashed_email]
+    constraint_description: Lookalike 一律使用 mart_lookalike_seed，含雜湊識別碼版本整表隔離。
+  - id: currency_and_profit
+    title: 幣別與預測利潤用語
+    category: metric_disambiguation
+    severity: mandatory
+    enforcement_stage: [planning, interpretation]
+    applies_to_models: ["*"]
+    constraint_description: 金額標示幣別未確認。predicted_profit_90_days 稱為「90 天預測利潤」，LTV 需有獨立定義。
+  - id: cohort_aggregation
+    title: 跨月同期群彙總
+    category: metric_disambiguation
+    severity: mandatory
+    enforcement_stage: [planning, sql_generation]
+    applies_to_models: [mart_cohort_retention, mart_cohort_revenue]
+    constraint_description: 留存與 ARPU 預設逐月呈現。需要跨月單值時，先確認加權方式、適用分母與有效期間。
+  - id: snapshot_anchor
+    title: 相對日期的快照基準
+    category: temporal_anchor
+    severity: mandatory
+    enforcement_stage: [planning, sql_generation]
+    applies_to_models: ["*"]
+    constraint_description: 最近、上月等相對日期需有適用於問題的明確快照基準。缺少時先問日期，不以今日或任意欄位最大值推定。
+  - id: daily_sales_grain
+    title: 每日交易粒度限制
+    category: scope_boundary
+    severity: mandatory
+    enforcement_stage: [planning, interpretation]
+    applies_to_models: ["*"]
+    constraint_description: 每日訂單或營收趨勢缺少交易明細時，說明粒度限制，可改查月同期群 ARPU 或客戶歷史總消費。

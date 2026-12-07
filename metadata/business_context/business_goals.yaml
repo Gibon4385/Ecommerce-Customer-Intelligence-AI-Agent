@@ -1,0 +1,10 @@
+schema_version: "1.0"
+domain: ecommerce
+goals:
+  - id: distinguish_customer_risk
+    name: 依指定風險定義衡量客戶
+    description: 回答風險問題時釐清行為流失或負評口徑，分別計算。
+    priority: medium
+    intent_keywords: [風險, 流失, 負評, risk]
+    relevant_models: [mart_churn_risk_list, mart_c360_table]
+    related_kpis: [behavioral_risk_customers, sentiment_risk_rate]

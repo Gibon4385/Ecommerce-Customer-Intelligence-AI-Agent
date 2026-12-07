@@ -98,7 +98,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         with DuckDBAdapter(validator=validator) as adapter:
-            adapter.register_models([m for m in meta_reg.list_models() if m.source_path])
+            adapter.register_models(meta_reg.list_models())
 
             if args.query is not None:
                 result = adapter.execute_query(args.query, max_rows=args.max_rows)

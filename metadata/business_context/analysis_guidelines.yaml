@@ -1,0 +1,11 @@
+schema_version: "1.0"
+domain: ecommerce
+guidelines:
+  - id: cohort_by_month
+    scenario_name: 逐月檢視同期群
+    trigger_intents: [同期群, cohort, ARPU, 留存]
+    recommended_models: [mart_cohort_retention, mart_cohort_revenue]
+    join_keys: [cohort_month]
+    analytical_steps:
+      - 選取問題所需期數；同時檢視兩個指標時，依 cohort_month 連接兩表。
+      - 每個月份分開呈現；需要跨月單值時，先確認加權方式、分母與有效期間。

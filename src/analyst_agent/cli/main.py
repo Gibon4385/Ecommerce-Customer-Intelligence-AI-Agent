@@ -13,6 +13,8 @@ from analyst_agent.context import YamlBusinessContextLoader
 from analyst_agent.core.orchestrator import AgentOrchestrator, AgentResponse, ContextRetriever
 from analyst_agent.db import DuckDBAdapter
 from analyst_agent.exceptions import AnalystAgentError
+from analyst_agent.llm.base import LLMProvider
+from analyst_agent.llm.external import AgentDecision, ExternalAgentProvider
 from analyst_agent.llm.fixture import FixtureLLMProvider
 from analyst_agent.metadata import DbtMetadataLoader
 from analyst_agent.sql import AstSQLValidator
@@ -29,8 +31,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     common.add_argument("--log-dir", type=Path, default=Path("logs"))
     commands.add_parser("inspect-metadata", parents=[common])
     commands.add_parser("validate-context", parents=[common])
+    commands.add_parser("agent-context", parents=[common])
     ask = commands.add_parser("ask", parents=[common])
     ask.add_argument("question")
+    ask.add_argument(
+        "--agent-stdin", action="store_true", help="從 stdin 接收外部 Agent 的 JSON 決策"
+    )
     ask.add_argument("--template", choices=THEMES, default="default")
     ask.add_argument("--orientation", choices=("h", "v"), default="v")
     ask.add_argument("--chart-type", choices=CHARTS)
@@ -44,6 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     start = perf_counter()
     response = AgentResponse()
     error = None
+    action = None
     try:
         metadata = DbtMetadataLoader().load(args.schema, args.data_root)
         if args.command == "inspect-metadata":
@@ -54,11 +61,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             metadata = context.query_metadata(metadata)
             if args.command == "validate-context":
                 print(context.format_for_ai() or "商業脈絡為空，使用技術 metadata。")
+            elif args.command == "agent-context":
+                print(metadata.format_for_ai())
+                print(context.format_for_ai() or "目前沒有已載入的商業口徑。")
             else:
-                provider = FixtureLLMProvider()
+                provider: LLMProvider
+                if args.agent_stdin:
+                    decision = AgentDecision.model_validate_json(sys.stdin.read())
+                    action = decision.action
+                    provider = ExternalAgentProvider(decision)
+                else:
+                    provider = FixtureLLMProvider()
                 validator = AstSQLValidator(metadata)
                 with DuckDBAdapter(validator=validator) as db:
-                    db.register_models([m for m in metadata.list_models() if m.source_path])
+                    db.register_models(metadata.list_models())
                     agent = AgentOrchestrator(
                         provider, ContextRetriever(metadata, context), validator, db
                     )
@@ -71,6 +87,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         output=args.output,
                     )
                 print(response.summary)
+                if args.agent_stdin and response.result is not None:
+                    print(
+                        json.dumps(
+                            {"columns": response.result.columns, "rows": response.result.rows},
+                            default=str,
+                            ensure_ascii=False,
+                        )
+                    )
                 if args.show_plan and response.plan:
                     print(response.plan.description)
                 if args.show_sql and response.sql:
@@ -85,6 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         record = dict(
             started_at=started_at.isoformat(),
             command=args.command,
+            action=action,
             question=getattr(args, "question", None),
             plan=asdict(response.plan) if response.plan else None,
             sql=response.sql,

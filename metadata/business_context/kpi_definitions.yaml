@@ -1,0 +1,23 @@
+schema_version: "1.0"
+domain: ecommerce
+kpis:
+  - id: behavioral_risk_customers
+    name: 行為流失風險名單人數
+    status: verified
+    business_definition: 已納入行為流失名單的相異客戶數。
+    primary_model: mart_churn_risk_list
+    dbt_metric_ref: total_churn_risk_users
+    referenced_columns: [user_id]
+    calculation_logic: 使用 total_churn_risk_users 計算名單內相異 user_id。
+    aggregation_method: count_distinct
+    unit_and_format: {unit: 人, display_format: 整數}
+  - id: sentiment_risk_rate
+    name: 客戶負評風險率
+    status: verified
+    business_definition: C360 快照中具有負評風險標記的客戶占比。
+    primary_model: mart_c360_table
+    dbt_metric_ref: sentiment_risk_rate
+    referenced_columns: [user_id, risk_flag]
+    calculation_logic: 依 dbt 指標，以 risk_flag 等於 1 的相異客戶數除以快照相異客戶總數。
+    aggregation_method: ratio
+    unit_and_format: {unit: 比率, display_format: 百分比}
