@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 
+from analyst_agent.cli import review
 from analyst_agent.context import YamlBusinessContextLoader
 from analyst_agent.core.orchestrator import AgentOrchestrator, AgentResponse, ContextRetriever
 from analyst_agent.db import DuckDBAdapter
@@ -32,6 +33,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands.add_parser("inspect-metadata", parents=[common])
     commands.add_parser("validate-context", parents=[common])
     commands.add_parser("agent-context", parents=[common])
+    review.configure(commands.add_parser("review", parents=[common]))
     ask = commands.add_parser("ask", parents=[common])
     ask.add_argument("question")
     ask.add_argument(
@@ -46,11 +48,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     ask.add_argument("--show-plan", action="store_true")
     ask.add_argument("--show-sql", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "review":
+        return review.run(args)
     started_at = datetime.now().astimezone()
     start = perf_counter()
     response = AgentResponse()
     error = None
     action = None
+    analysis_focus = ""
     try:
         metadata = DbtMetadataLoader().load(args.schema, args.data_root)
         if args.command == "inspect-metadata":
@@ -68,6 +73,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 provider: LLMProvider
                 if args.agent_stdin:
                     decision = AgentDecision.model_validate_json(sys.stdin.read())
+                    analysis_focus = decision.analysis_focus
                     action = decision.action
                     provider = ExternalAgentProvider(decision)
                 else:
@@ -121,6 +127,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             error=error,
             elapsed_ms=(perf_counter() - start) * 1000,
         )
+        if analysis_focus:
+            record["analysis_focus"] = analysis_focus
         try:
             args.log_dir.mkdir(parents=True, exist_ok=True)
             stamp = started_at.strftime("%Y-%m-%d_%H-%M-%S.%f%z")

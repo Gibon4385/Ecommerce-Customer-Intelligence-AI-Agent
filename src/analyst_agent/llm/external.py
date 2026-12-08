@@ -14,6 +14,7 @@ class AgentDecision(BaseModel):
 
     question: str = Field(min_length=1)
     action: Literal["query", "clarify", "unavailable"]
+    analysis_focus: str = ""
     description: str = Field(min_length=1)
     models: tuple[str, ...] = ()
     sql: str = ""
