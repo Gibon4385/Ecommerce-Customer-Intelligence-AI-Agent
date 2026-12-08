@@ -24,6 +24,11 @@ graphify-out/
 /docs/*
 !/docs/step[1-4]_*.md
 !/docs/architecture/
+!/docs/agent/
+/docs/agent/*
+!/docs/agent/analysis-focus.md
+!/docs/agent/independent-review.md
+!/docs/agent/guide.zh-TW.md
 README_ALTERNATIVE.md
 archive/
 plan/
