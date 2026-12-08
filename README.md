@@ -12,9 +12,21 @@ Marketing teams can ask “How many customers are in each segment?” Operations
 
 ## How does the AI understand the company's data and goals?
 
-**Define what each number means.** dbt organizes the data into tables. To choose the right fields, the AI also needs to know what each row represents, which event a date refers to, and how each metric is calculated. The project reads the upstream dbt definitions, checks them against the CSV columns, and resolves metric formulas into executable SQL. For example, a signup date tells you when someone became a customer. To know when that customer joined the potential customer segment, you need a record of segment changes. [Data dictionary](metadata/dbt/schema.yml)
+**Define what each number means.** dbt organizes the data into tables. To choose the right fields, the AI also needs to know what each row represents, which event a date refers to, and how each metric is calculated. The project reads the upstream dbt definitions, checks them against the CSV columns, and resolves metric formulas into executable SQL. For example, a signup date tells you when someone registered. To know when that customer joined the potential customer segment, you need a record of segment changes. [Data dictionary](metadata/dbt/schema.yml)
 
 **Define the decision the team needs to make.** Prioritizing a win-back campaign to retain the most customers can produce a different ranking from prioritizing it to preserve the most expected profit. The team records approved business goals, metric definitions, relevant tables, and decision rules in configuration files. When a new decision comes up and the question and existing definitions leave the measure of success unclear, the analyst should ask before choosing a method. [Business goals and metric definitions](metadata/business_context/)
+
+The project guide covers the analysis workflow, report format, and CLI inputs. [English guide](AGENTS.md) · [Traditional Chinese guide](docs/agent/guide.zh-TW.md)
+
+## Suggest an analysis method
+
+You can add a preference to your question, such as “Group customers by first-purchase month and compare month-three retention across cohorts.” If you leave the method open, the analyst chooses one. Your preference applies to the current question. If you also request a review, you can give the reviewer a separate focus, such as “Check whether the retention denominator is defined consistently across cohorts.” [Analysis focus guide](docs/agent/analysis-focus.md)
+
+## Ask another agent to review the analysis
+
+In Codex, say “Please independently review the previous conclusion.” To suggest a specific check, add “Check whether signup month tells us enough to infer segment growth.” The corresponding CLI option is `review start 'original question' --focus 'what to check'`.
+
+The reviewer first records the evidence the question requires, then examines the analyst’s answer and query results. It can issue a verdict immediately or raise one round of objections. The analyst can respond once before the reviewer gives its final verdict, explains the reasoning, and identifies any data limitations. Independent review requires a session that supports a separate subagent and uses additional model quota. [Independent review guide](docs/agent/independent-review.md)
 
 ## Try a conversation
 
