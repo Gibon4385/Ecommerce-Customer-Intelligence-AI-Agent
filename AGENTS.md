@@ -1,6 +1,6 @@
 # Business analysis
 
-Use the current Codex conversation as the analyst. From the repository root, run `PYTHONPATH=src .venv/bin/python -m analyst_agent.cli agent-context` for registered models, verified metrics and business rules. Route numerical queries through the CLI. Raw CSVs, archives, unregistered fields and sensitive identifiers are outside the analysis interface.
+The agent handling the current conversation acts as the analyst. This workflow requires access to the repository and permission to run the local CLI. From the repository root, run `PYTHONPATH=src .venv/bin/python -m analyst_agent.cli agent-context` for registered models, verified metrics and business rules. Route numerical queries through the CLI. Raw CSVs, archives, unregistered fields and sensitive identifiers are outside the analysis interface.
 
 Plan groupings and comparisons when the metric and scope are clear. If the decision depends on an unspecified objective, risk definition, ranking, weight or date anchor that the registered context cannot resolve, ask one specific question. A clarification applies to this analysis; permanent rules require separate sign-off.
 

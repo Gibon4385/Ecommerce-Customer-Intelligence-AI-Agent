@@ -24,17 +24,13 @@ You can add a preference to your question, such as “Group customers by first-p
 
 ## Ask another agent to review the analysis
 
-In Codex, say “Please independently review the previous conclusion.” To suggest a specific check, add “Check whether signup month tells us enough to infer segment growth.” The corresponding CLI option is `review start 'original question' --focus 'what to check'`.
+In an agent session that supports independent subagents, say “Please independently review the previous conclusion.” To suggest a specific check, add “Check whether signup month tells us enough to infer segment growth.” The corresponding CLI option is `review start 'original question' --focus 'what to check'`.
 
 The reviewer first records the evidence the question requires, then examines the analyst’s answer and query results. It can issue a verdict immediately or raise one round of objections. The analyst can respond once before the reviewer gives its final verdict, explains the reasoning, and identifies any data limitations. Independent review requires a session that supports a separate subagent and uses additional model quota. [Independent review guide](docs/agent/independent-review.md)
 
 ## Try a conversation
 
-Once the environment is set up, open a terminal in the project root and launch the connected AI CLI.
-
-```bash
-codex
-```
+Once the local environment is set up, open a terminal in the project root and start your agent, for example `codex` for Codex or `claude` for Claude Code. Ask it to read `AGENTS.md` if its session does not already load the file. The agent needs access to the repository and permission to run the local CLI. It reads `agent-context` for registered definitions and submits decisions through `ask --agent-stdin`. [Project instructions](AGENTS.md)
 
 **You ask, “Has our pool of potential customers grown or shrunk recently?”** The analyst recognizes that a trend requires comparing segment sizes at different points in time. The current snapshot contains each customer's current segment and signup date. The analyst explains that historical segment membership is missing and asks, “Would you like to see when the customers currently in this segment signed up?”
 
