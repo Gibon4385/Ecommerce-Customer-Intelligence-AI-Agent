@@ -2,6 +2,14 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
+## From a business question to a decision
+
+I designed a workflow in Orca where one **AI Team Leader** breaks a question into smaller checks, weighs customer retention alongside revenue, and recommends a next step. I documented the available tables, fields, join keys, KPI definitions, and business rules in YAML so the agent can look up what each question requires.
+
+**Which customers should we target for a repeat purchase campaign?** The same field, `period_3`, means month-three retention in one table and average revenue per customer in another. The agent uses DuckDB to query synthetic CSVs, matches the tables by first-purchase month (`cohort_month`), and checks for missing or duplicate months, a full three months of observation, and the customer count behind each rate.
+
+If a group has lower retention but higher revenue per customer than its peers, the agent can recommend a small campaign test, citing both metrics and group sizes. The comparison alone cannot predict campaign lift. The agent can produce an interactive HTML report on request. The [Orca workflow](AGENTS.md) calls for creating an Item with `orca bot item add` only on explicit instruction. That step has not been tested end to end.
+
 ## Why build this project?
 
 Connecting AI to data sources through MCP lets it start running queries. In e-commerce, raw data can have inconsistent columns, query tools can expose only a subset of operations, and records can be difficult to match across systems. Even when a query runs successfully, the AI can still use the wrong fields or produce incorrect numbers.
