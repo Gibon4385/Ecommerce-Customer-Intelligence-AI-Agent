@@ -22,6 +22,25 @@ from analyst_agent.sql import AstSQLValidator
 from analyst_agent.viz.renderer import CHARTS, THEMES
 
 
+def _chat_preview(response: AgentResponse) -> str:
+    result = response.result
+    payload: dict[str, object] = {"html": response.html}
+    if result is None:
+        payload["message"] = response.summary
+    else:
+        payload.update(columns=result.columns, rows=result.rows[:20],
+                       truncated=result.truncated or result.row_count > 20)
+    while True:
+        line = json.dumps(payload, default=str, ensure_ascii=False)
+        if len(line.encode("utf-8")) < 16384:  # reserve the final newline
+            return line
+        rows = payload.get("rows")
+        if not isinstance(rows, tuple) or not rows:
+            return '{"truncated":true,"message":"Narrow the request."}'
+        payload["rows"] = rows[:-1]
+        payload["truncated"] = True
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="analyst")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -39,6 +58,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ask.add_argument(
         "--agent-stdin", action="store_true", help="從 stdin 接收外部 Agent 的 JSON 決策"
     )
+    ask.add_argument("--chat-preview", action="store_true", help="JSON preview up to 20 rows and 16 KiB")
     ask.add_argument("--template", choices=THEMES, default="default")
     ask.add_argument("--orientation", choices=("h", "v"), default="v")
     ask.add_argument("--chart-type", choices=CHARTS)
@@ -92,21 +112,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                         chart_type=args.chart_type,
                         output=args.output,
                     )
-                print(response.summary)
-                if args.agent_stdin and response.result is not None:
-                    print(
-                        json.dumps(
-                            {"columns": response.result.columns, "rows": response.result.rows},
-                            default=str,
-                            ensure_ascii=False,
+                if args.chat_preview:
+                    print(_chat_preview(response))
+                else:
+                    print(response.summary)
+                    if args.agent_stdin and response.result is not None:
+                        print(
+                            json.dumps(
+                                {"columns": response.result.columns, "rows": response.result.rows},
+                                default=str,
+                                ensure_ascii=False,
+                            )
                         )
-                    )
-                if args.show_plan and response.plan:
-                    print(response.plan.description)
-                if args.show_sql and response.sql:
-                    print(response.sql)
-                if response.html:
-                    print(response.html)
+                    if args.show_plan and response.plan:
+                        print(response.plan.description)
+                    if args.show_sql and response.sql:
+                        print(response.sql)
+                    if response.html:
+                        print(response.html)
     except (AnalystAgentError, OSError, ValueError) as exc:
         error = str(exc)
         print(error, file=sys.stderr)
